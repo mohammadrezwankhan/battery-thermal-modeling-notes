@@ -1,0 +1,16 @@
+language: python
+dist: noble
+python:
+  - "3.12"
+
+install:
+  - python --version
+
+script:
+  - python -m unittest discover -s tests -v
+  - python models/lumped_cell_thermal.py --profile-csv models/data/reversible_heat_current_profile.csv --integration-method exact-linear --output-csv /tmp/reversible-heat-intervals.csv
+  - python models/lumped_cell_thermal.py --profile-csv models/data/variable_cooling_profile.csv --integration-method exact-linear --output-csv /tmp/variable-cooling-intervals.csv
+  - python models/lumped_cell_thermal.py --profile-csv models/data/external_heat_profile.csv --integration-method exact-linear --output-csv /tmp/external-heat-intervals.csv
+  - python models/lumped_cell_thermal.py --profile-csv models/data/radiative_cooling_profile.csv --emissivity 0.85 --radiating-area-m2 0.03 --integration-method rk4 --rk4-max-step-s 0.5 --output-csv /tmp/radiative-surroundings-intervals.csv
+  - python models/lumped_cell_thermal.py --current-a 75 --duration-s 600 --temperature-limit-c 30 --temperature-limit-c 35 --limit-report-csv /tmp/temperature-limits.csv
+  - test -f docs/index.html
